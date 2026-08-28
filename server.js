@@ -21,11 +21,16 @@ app.get('/bristolradar', (req, res) => {
   res.sendFile(path.join(__dirname, 'bristolradar.html'));
 });
 
-// Fetch Live Flight Data
+// Fetch Live Flight Data (FIXED: Added User-Agent header)
 app.get('/api/flights', async (req, res) => {
   const { lat, lon, dist } = req.query;
   try {
-    const response = await fetch(`https://api.adsb.lol/v2/lat/${lat}/lon/${lon}/dist/${dist}`);
+    const response = await fetch(`https://api.adsb.lol/v2/lat/${lat}/lon/${lon}/dist/${dist}`, {
+      headers: {
+        'User-Agent': 'SSTV-Data-Tags-Overlay/1.0'
+      }
+    });
+
     if (!response.ok) throw new Error(`Status ${response.status}`);
     const data = await response.json();
     res.json(data);
@@ -35,7 +40,7 @@ app.get('/api/flights', async (req, res) => {
   }
 });
 
-// Proxy endpoint for Route Lookup (Graceful Fallback)
+// Proxy endpoint for Route Lookup
 app.post('/api/routeset', async (req, res) => {
   try {
     const response = await fetch('https://api.adsb.lol/api/0/routeset', {
